@@ -1,79 +1,158 @@
-import { NextResponse } from 'next/server';
-import projects from '@/app/data/projects.json';
+import { NextResponse } from "next/server";
+import projects from "@/app/data/projects.json";
+
+const BASE_URL = "https://wahb.buttnetworks.com";
+
+type Project = {
+  id: string;
+  title?: string;
+  short?: string;
+  updatedAt?: string;
+  lastmod?: string;
+  images?: string[];
+  image?: string;
+  video?: string;
+  videos?: string[];
+};
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function toAbsoluteUrl(value: string): string {
+  if (/^https?:\/\//i.test(value)) {
+    return value;
+  }
+
+  return new URL(
+    value.startsWith("/") ? value : `/${value}`,
+    BASE_URL
+  ).toString();
+}
+
+function getProjectLastMod(project: Project): string {
+  const value = project.updatedAt ?? project.lastmod;
+
+  if (!value) {
+    return "2026-01-01";
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "2026-01-01";
+  }
+
+  return date.toISOString();
+}
+
+function getUniqueUrls(values: string[] = []): string[] {
+  return [...new Set(values.filter(Boolean).map(toAbsoluteUrl))];
+}
 
 export async function GET() {
-  const baseUrl = "https://wahb.buttnetworks.com"; 
-  let xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
-        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-  <url>
-    <loc>${baseUrl}</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>${baseUrl}/projects</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>${baseUrl}/llms.txt</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>${baseUrl}/ai.json</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-`;
+  const urls = new Map<
+    string,
+    {
+      lastmod?: string;
+      images?: string[];
+      videos?: {
+        url: string;
+        title: string;
+        description: string;
+      }[];
+    }
+  >();
 
-  projects.forEach((project: any) => {
-    xml += `  <url>
-    <loc>${baseUrl}/projects/${project.id}</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-`;
-    if (project.images && project.images.length > 0) {
-      project.images.forEach((img: string) => {
-        const imgUrl = img.startsWith('/') ? `${baseUrl}${img}` : `${baseUrl}/${img}`;
-        xml += `    <image:image>
-      <image:loc>${imgUrl}</image:loc>
-    </image:image>
-`;
-      });
-    }
-    
-    if (project.video || project.videos) {
-      const videos = project.videos || [project.video];
-      videos.forEach((vid: string) => {
-        if (!vid) return;
-        const vidUrl = vid.startsWith('/') ? `${baseUrl}${vid}` : (vid.startsWith('http') ? vid : `${baseUrl}/${vid}`);
-        xml += `    <video:video>
-      <video:content_loc>${vidUrl}</video:content_loc>
-      <video:title><![CDATA[${project.title}]]></video:title>
-      <video:description><![CDATA[${project.short}]]></video:description>
-    </video:video>
-`;
-      });
-    }
-    
-    xml += `  </url>
-`;
+  // Homepage
+  urls.set(`${BASE_URL}/`, {
+    lastmod: "2026-09-14",
   });
+
+  // Projects index
+  urls.set(`${BASE_URL}/projects`, {
+    lastmod: "2026-09-14",
+  });
+
+  // Project pages
+  for (const rawProject of projects as Project[]) {
+    if (!rawProject?.id) continue;
+
+    const loc = new URL(
+      `/projects/${encodeURIComponent(rawProject.id)}`,
+      BASE_URL
+    ).toString();
+
+    const images = getUniqueUrls([
+      ...(rawProject.images ?? []),
+      ...(rawProject.image ? [rawProject.image] : []),
+    ]);
+
+    const videoValues = getUniqueUrls([
+      ...(rawProject.videos ?? []),
+      ...(rawProject.video ? [rawProject.video] : []),
+    ]);
+
+    const videos = videoValues.map((url) => ({
+      url,
+      title: rawProject.title || rawProject.id,
+      description: rawProject.short || rawProject.title || rawProject.id,
+    }));
+
+    // Deduplicate project IDs/URLs.
+    if (!urls.has(loc)) {
+      urls.set(loc, {
+        lastmod: getProjectLastMod(rawProject),
+        images,
+        videos,
+      });
+    }
+  }
+
+  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+
+  xml += `<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+  xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"
+>\n`;
+
+  for (const [loc, data] of urls) {
+    xml += `  <url>\n`;
+    xml += `    <loc>${escapeXml(loc)}</loc>\n`;
+
+    if (data.lastmod) {
+      xml += `    <lastmod>${escapeXml(data.lastmod)}</lastmod>\n`;
+    }
+
+    for (const image of data.images ?? []) {
+      xml += `    <image:image>\n`;
+      xml += `      <image:loc>${escapeXml(image)}</image:loc>\n`;
+      xml += `    </image:image>\n`;
+    }
+
+    for (const video of data.videos ?? []) {
+      xml += `    <video:video>\n`;
+      xml += `      <video:content_loc>${escapeXml(video.url)}</video:content_loc>\n`;
+      xml += `      <video:title>${escapeXml(video.title)}</video:title>\n`;
+      xml += `      <video:description>${escapeXml(video.description)}</video:description>\n`;
+      xml += `    </video:video>\n`;
+    }
+
+    xml += `  </url>\n`;
+  }
 
   xml += `</urlset>`;
 
   return new NextResponse(xml, {
     headers: {
-      'Content-Type': 'application/xml',
-      'Cache-Control': 's-maxage=86400, stale-while-revalidate',
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
     },
   });
 }
