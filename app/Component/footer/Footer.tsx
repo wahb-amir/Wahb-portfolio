@@ -6,7 +6,6 @@
  */
 
 import React, { useEffect, useRef, useState } from "react";
-import { Playfair_Display, DM_Sans } from "next/font/google";
 import dynamic from "next/dynamic";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import {
@@ -28,23 +27,6 @@ import {
   Code2,
   Zap,
 } from "lucide-react";
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "700", "900"],
-  // Footer is below the fold — don't block LCP/FCP on its woff2.
-  preload: false,
-  display: "swap",
-  fallback: ["Georgia", "ui-serif", "serif"],
-});
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  preload: false,
-  display: "swap",
-  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
-});
-
-
 
 const NAV_LINKS = [
   { label: "Skills", id: "skills" },
@@ -113,7 +95,7 @@ export default function Footer() {
       initial={{ opacity: 0 }}
       animate={inView ? { opacity: 1 } : {}}
       transition={{ duration: 0.6 }}
-      className={`${dmSans.className} relative w-full overflow-hidden
+      className={`font-dm-sans relative w-full overflow-hidden
         
         dark:from-[#00bfff18] dark:to-[#0078aa2e]
         text-black dark:text-white`}
@@ -149,7 +131,7 @@ export default function Footer() {
                 W
               </div>
               <span
-                className={`${playfair.className} text-xl font-bold text-slate-900 dark:text-sky-50`}
+                className={`font-playfair text-xl font-bold text-slate-900 dark:text-sky-50`}
               >
                 Wahb Amir
               </span>

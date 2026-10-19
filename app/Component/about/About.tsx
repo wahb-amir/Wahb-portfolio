@@ -17,23 +17,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, useInView, Variants } from "framer-motion";
 import { ChevronUpIcon, ChevronDownIcon } from "@heroicons/react/24/solid";
 import dynamic from "next/dynamic";
-import { Syne, DM_Mono } from "next/font/google";
-
-const syne = Syne({
-  subsets: ["latin"],
-  weight: ["700", "800"],
-  // Below-the-fold section — don't block LCP on its woff2.
-  preload: false,
-  display: "swap",
-  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
-});
-const mono = DM_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  preload: false,
-  display: "swap",
-  fallback: ["ui-monospace", "SFMono-Regular", "monospace"],
-});
 
 const LazyBackgroundEffect = dynamic(
   () => import("../effects/BackgroundEffect"),
@@ -90,7 +73,7 @@ const pillIn: Variants = {
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className={`${mono.className} about-section-label flex items-center gap-3 mb-6`}
+      className={`font-dm-mono about-section-label flex items-center gap-3 mb-6`}
     >
       <span className="about-label-line w-8 h-px inline-block" />
       <span className="text-[11px] tracking-[0.2em] uppercase font-semibold about-label-text">
@@ -342,7 +325,7 @@ export default function About({ data }: { data: AboutContent }) {
 
               <motion.div
                 variants={fadeUp}
-                className={`${mono.className} mt-5 inline-flex items-center gap-2.5 px-4 py-2 rounded-full border backdrop-blur-sm`}
+                className={`font-dm-mono mt-5 inline-flex items-center gap-2.5 px-4 py-2 rounded-full border backdrop-blur-sm`}
                 style={{
                   background: "rgba(15,23,42,0.82)",
                   borderColor: "rgba(0,229,195,0.35)",
@@ -363,7 +346,7 @@ export default function About({ data }: { data: AboutContent }) {
               <div className="about-glass relative rounded-2xl p-6 sm:p-8 border backdrop-blur-xl">
                 <span
                   aria-hidden
-                  className={`${syne.className} absolute -top-4 left-4 text-7xl leading-none select-none pointer-events-none`}
+                  className={`font-syne absolute -top-4 left-4 text-7xl leading-none select-none pointer-events-none`}
                   style={{ color: "rgba(0,229,195,0.18)" }}
                 >
                   "
@@ -476,7 +459,7 @@ export default function About({ data }: { data: AboutContent }) {
                       <div className="about-tl-divider pb-4 flex-1">
                         <div className="flex items-center gap-3 mb-1.5">
                           <span
-                            className={`${mono.className} text-xs font-semibold tracking-wider uppercase ${
+                            className={`font-dm-mono text-xs font-semibold tracking-wider uppercase ${
                               isNext ? "" : isNow ? "" : "tl-label-default"
                             }`}
                             style={
@@ -491,7 +474,7 @@ export default function About({ data }: { data: AboutContent }) {
                           </span>
                           {(isNow || isNext) && (
                             <span
-                              className={`${mono.className} text-[10px] px-2 py-0.5 rounded-full`}
+                              className={`font-dm-mono text-[10px] px-2 py-0.5 rounded-full`}
                               style={{
                                 background: isNext
                                   ? "rgba(245,158,11,0.12)"
@@ -539,18 +522,18 @@ export default function About({ data }: { data: AboutContent }) {
               />
               <span
                 aria-hidden
-                className={`${syne.className} absolute -top-4 left-8 text-[9rem] leading-none select-none pointer-events-none`}
+                className={`font-syne absolute -top-4 left-8 text-[9rem] leading-none select-none pointer-events-none`}
                 style={{ color: "rgba(0,229,195,0.1)" }}
               >
                 "
               </span>
               <blockquote
-                className={`${syne.className} about-quote-text relative z-10 text-xl sm:text-2xl font-bold text-center leading-snug`}
+                className={`font-syne about-quote-text relative z-10 text-xl sm:text-2xl font-bold text-center leading-snug`}
               >
                 {data.quote}
               </blockquote>
               <p
-                className={`${mono.className} text-center text-xs mt-4`}
+                className={`font-dm-mono text-center text-xs mt-4`}
                 style={{ color: "#64748b" }}
               >
                 — Wahb Amir

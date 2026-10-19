@@ -139,7 +139,6 @@ export async function POST(req: Request) {
     headersList.get("x-real-ip") ??
     "unknown";
 
-  /* 3 ── Rate limit ────────────────────────────────────────── */
   const { limited, retryAfterSec } = isRateLimited(ip);
   if (limited) {
     return NextResponse.json(
@@ -156,7 +155,6 @@ export async function POST(req: Request) {
     );
   }
 
-  /* 4 ── Parse body ────────────────────────────────────────── */
   let body: ContactRequestBody;
   try {
     body = await req.json();
@@ -166,14 +164,11 @@ export async function POST(req: Request) {
       { status: 400, headers: corsHeaders },
     );
   }
-
-  /* 5 ── Sanitise raw strings ──────────────────────────────── */
   const name = sanitize(body.name, 80);
   const email = sanitize(body.email, 254);
   const reason = sanitize(body.reason, 100);
   const message = sanitize(body.message, 3000);
 
-  /* 6 ── Validate ──────────────────────────────────────────── */
   const errors: string[] = [];
 
   if (!name || name.length < 2) errors.push("Valid name is required");
@@ -187,19 +182,15 @@ export async function POST(req: Request) {
       { status: 422, headers: corsHeaders },
     );
   }
-
-  /* 7 ── Persist to DB & Send Email ────────────────────────── */
   try {
-    // 1. Save to MongoDB (assuming 'interest' can store the 'reason' value)
     await connectToDB();
     await Message.create({
       name,
       email,
-      interest: reason, // Mapped to existing DB schema field
+      interest: reason,
       message,
     });
 
-    // 2. High Quality HTML Email Template
     const emailHtml = `
       <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f4f4f5; padding: 40px 20px; color: #111827;">
         <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e5e7eb; border-top: 4px solid #0077b3; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
@@ -248,12 +239,10 @@ export async function POST(req: Request) {
         </div>
       </div>
     `;
-
-    // 3. Dispatch Email
     await transporter.sendMail({
-      from: `"Portfolio Alerts" <${process.env.GMAIL_USER}>`, // Send via authenticated email to avoid DMARC spam flags
+      from: `"Portfolio Alerts" <${process.env.GMAIL_USER}>`,
       replyTo: email,
-      to: process.env.GMAIL_USER, // Send to yourself
+      to: process.env.GMAIL_USER,
       subject: `[Portfolio] New message from ${name} - ${reason.replace("_", " ")}`,
       html: emailHtml,
     });

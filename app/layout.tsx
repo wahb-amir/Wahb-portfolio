@@ -1,5 +1,4 @@
 import "./globals.css";
-import { Geist, Geist_Mono, Fira_Code } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import Navbar from "./Component/navigation/Navbar";
 import { siteMetadata } from "./Seo.config";
@@ -7,23 +6,6 @@ import { structuredData } from "./data/structured-data";
 import StarfieldBackground from "./Component/effects/StarfieldBackgroundClient";
 import SpatialNavigation from "./Component/effects/SpatialNavigationClient";
 import JsonLdScript from "./Component/shared/JsonLdScript";
-
-const geistSans = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist-sans",
-  display: "swap",
-});
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-  display: "swap",
-});
-const firaCode = Fira_Code({
-  subsets: ["latin"],
-  weight: ["500", "700"],
-  variable: "--font-fira-code",
-  display: "swap",
-});
 
 export const metadata = siteMetadata;
 
@@ -45,9 +27,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
           fetchPriority="high"
         />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${firaCode.variable}`}
-      >
+      <body>
         <JsonLdScript id="site-structured-data" data={structuredData} />
         <div className="relative z-0 min-h-screen bg-transparent dark:bg-[#080e1a]">
           <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>

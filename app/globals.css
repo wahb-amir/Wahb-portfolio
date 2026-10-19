@@ -4,6 +4,26 @@
 
 body {}
 
+.font-plus-jakarta {
+  font-family: var(--font-plus-jakarta, "Trebuchet MS"), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-dm-mono {
+  font-family: var(--font-dm-mono, "SFMono-Regular"), ui-monospace, monospace;
+}
+
+.font-syne {
+  font-family: var(--font-syne, "Trebuchet MS"), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-playfair {
+  font-family: var(--font-playfair, Georgia), serif;
+}
+
+.font-dm-sans {
+  font-family: var(--font-dm-sans, "Trebuchet MS"), ui-sans-serif, system-ui, sans-serif;
+}
+
 /* ── Scrollbar — consolidated (was duplicated 3×) ──────────────────────── */
 ::-webkit-scrollbar        { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track  { background: transparent; }

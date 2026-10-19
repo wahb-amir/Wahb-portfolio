@@ -4,7 +4,6 @@ import React, { useMemo, useRef } from "react";
 import { motion, useInView, Variants } from "framer-motion";
 import { useClientTheme } from "@/app/hooks/useClientTheme";
 import { ChevronUpIcon, ChevronDownIcon } from "@heroicons/react/24/solid";
-import { Plus_Jakarta_Sans, DM_Mono } from "next/font/google";
 import {
   SiHtml5,
   SiCss,
@@ -32,22 +31,6 @@ import {
   SiGithubactions,
 } from "react-icons/si";
 import type { IconType } from "react-icons";
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  // Below-the-fold section — don't block LCP on its woff2.
-  preload: false,
-  display: "swap",
-  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
-});
-const mono = DM_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  preload: false,
-  display: "swap",
-  fallback: ["ui-monospace", "SFMono-Regular", "monospace"],
-});
 
 /* ─── types ─────────────────────────────────────────────────────────── */
 type SkillDef = { id: string; name: string; icon: IconType; color: string };
@@ -244,7 +227,7 @@ function SkillChip({
       </div>
 
       <span
-        className={`${mono.className} text-[11px] font-semibold text-center leading-tight w-full`}
+        className={`font-dm-mono text-[11px] font-semibold text-center leading-tight w-full`}
         style={{ color: isDark ? "#94a3b8" : "#475569" }}
       >
         {skill.name}
@@ -302,7 +285,7 @@ function GroupCard({
             }}
           />
           <h3
-            className={`${jakarta.className} text-[0.95rem] font-bold tracking-tight`}
+            className={`font-plus-jakarta text-[0.95rem] font-bold tracking-tight`}
             style={{ color: isDark ? "#f1f5f9" : "#0f172a" }}
           >
             {group.title}
@@ -310,7 +293,7 @@ function GroupCard({
         </div>
 
         <span
-          className={`${mono.className} text-[11px] font-semibold px-2.5 py-1 rounded-full`}
+          className={`font-dm-mono text-[11px] font-semibold px-2.5 py-1 rounded-full`}
           style={{
             background: `${group.accentColor}${isDark ? "20" : "16"}`,
             color: group.accentColor,
@@ -358,7 +341,7 @@ export default function SkillsGrouped() {
   return (
     <section
       id="skills"
-      className={`${jakarta.className} relative flex flex-col items-center px-4 sm:px-6 py-20 overflow-hidden
+      className={`font-plus-jakarta relative flex flex-col items-center px-4 sm:px-6 py-20 overflow-hidden
         `}
     >
       <style>{`
@@ -442,7 +425,7 @@ export default function SkillsGrouped() {
       >
         <motion.div
           variants={fadeUp}
-          className={`${mono.className} flex items-center justify-center gap-3 mb-5`}
+          className={`font-dm-mono flex items-center justify-center gap-3 mb-5`}
         >
           <span
             className="line-grow h-px w-10 inline-block rounded-full"
