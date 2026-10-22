@@ -16,6 +16,19 @@ export default function Avatar() {
           60%  { opacity: 1; transform: scale(1.15) rotate(-4deg); }
           100% { opacity: 1; transform: scale(1)     rotate(0deg); }
         }
+
+        /* Rust crab orbit animation - subtle movement around the avatar */
+        @keyframes crab-orbit {
+          0%   { transform: translate(0, 0) rotate(0deg); }
+          25%  { transform: translate(8px, -4px) rotate(-5deg); }
+          50%  { transform: translate(4px, 8px) rotate(3deg); }
+          75%  { transform: translate(-6px, 4px) rotate(5deg); }
+          100% { transform: translate(0, 0) rotate(0deg); }
+        }
+        .crab-orbit {
+          animation: crab-orbit 6s ease-in-out infinite;
+          will-change: transform;
+        }
       `}</style>
 
       {/* Glow ring */}
@@ -94,6 +107,32 @@ export default function Avatar() {
         }}
       >
         🏆 Tech
+      </div>
+
+      {/* Rust crab badge (bottom right) — cute little mascot */}
+      <div
+        aria-label="Built with Rust"
+        title="Built with Rust"
+        className="
+          absolute -bottom-1 -right-1
+          inline-flex items-center justify-center
+          w-7 h-7
+          rounded-full
+          text-base leading-none
+          border border-orange-400/80 dark:border-orange-500/60
+          bg-gradient-to-br from-orange-100 to-amber-200 dark:from-orange-900/50 dark:to-amber-900/50
+          text-orange-700 dark:text-orange-300
+          shadow-md shadow-orange-400/30 dark:shadow-orange-500/20
+          select-none pointer-events-none
+          crab-orbit
+        "
+        style={{
+          zIndex: 50,
+          animation: "trophy-pop 0.4s cubic-bezier(0.22,1,0.36,1) 1.3s both, crab-orbit 6s ease-in-out infinite",
+          animationDelay: "1.3s, 7.3s",
+        }}
+      >
+        🦀
       </div>
     </div>
   );
