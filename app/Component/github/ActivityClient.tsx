@@ -6,14 +6,13 @@ import {
   useMemo,
   useRef,
   useState,
-  startTransition,
-  memo,
+  memo
 } from "react";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 
 import { CALENDAR_THEME, DAYS_MOBILE, type DayItem } from "./config";
-import { SkeletonGrid, PulsingDots, SkeletonBlock } from "./Skeletons";
+import { SkeletonGrid } from "./Skeletons";
 
 // ── Lazy-load the heavy calendar — second deferred chunk ──────────────────────
 const CalendarDesktop = dynamic(() => import("./CalendarDesktop"), {
@@ -105,37 +104,14 @@ const Legend = memo(function Legend({ isDark }: { isDark: boolean }) {
 });
 
 // ── Main island ───────────────────────────────────────────────────────────────
-export default function ActivityClient() {
+export default function ActivityClient({ data }: { data: DayItem[] }) {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
 
-  const [data, setData] = useState<DayItem[]>([]);
-  const [loading, setLoading] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [tooltip, setTooltip] = useState<TooltipState>(T0);
-  // Gate: don't run fetch or render the calendar until near viewport
-  const [inView, setInView] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
-
-  // ── Viewport gate — defer ALL work until card is ~300px from viewport ──────
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    // If already in view on mount (e.g. above-the-fold), trigger immediately
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "300px" }, // pre-load 300px before visible
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   // ── Responsive breakpoint — matchMedia, not resize ────────────────────────
   useEffect(() => {
@@ -146,38 +122,9 @@ export default function ActivityClient() {
     return () => mq.removeEventListener("change", handler);
   }, []);
 
-  // ── Fetch — only fires after inView gate + idle callback ──────────────────
-  useEffect(() => {
-    if (!inView) return;
-
-    const run = () => {
-      fetch("/api/github-activity")
-        .then((r) => r.json())
-        .then((json) =>
-          startTransition(() => {
-            setData(Array.isArray(json) ? json : []);
-            setLoading(false);
-          }),
-        )
-        .catch(() =>
-          startTransition(() => {
-            setData([]);
-            setLoading(false);
-          }),
-        );
-    };
-
-    if (typeof requestIdleCallback !== "undefined") {
-      const id = requestIdleCallback(run, { timeout: 2000 });
-      return () => cancelIdleCallback(id);
-    }
-    const id = setTimeout(run, 0);
-    return () => clearTimeout(id);
-  }, [inView]);
-
   // ── Close tooltip on outside click ────────────────────────────────────────
   useEffect(() => {
-    const handler = (ev: MouseEvent) => {
+    const handler = (ev: globalThis.MouseEvent) => {
       if (!containerRef.current?.contains(ev.target as Node)) setTooltip(T0);
     };
     document.addEventListener("click", handler);
@@ -302,42 +249,24 @@ export default function ActivityClient() {
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div
-            className={`gh-status-dot${!loading && data.length ? " loaded" : ""}`}
+            className={`gh-status-dot${data.length ? " loaded" : ""}`}
           />
           <span className="gh-label">
             {isMobile ? "Recent Activity" : "GitHub Contributions"}
           </span>
         </div>
 
-        {!loading && processedData.length > 0 && (
+        {processedData.length > 0 && (
           <div className="gh-badge">
             {totalContributions.toLocaleString()} contributions
             {isMobile && dateRangeDays ? ` · ${dateRangeDays}d` : ""}
-          </div>
-        )}
-        {loading && (
-          <div
-            style={{
-              width: 120,
-              height: 22,
-              borderRadius: 20,
-              overflow: "hidden",
-            }}
-          >
-            <SkeletonBlock />
           </div>
         )}
       </div>
 
       {/* Calendar area — min-height reserved in CSS → no CLS */}
       <div className="gh-calendar-area">
-        {loading ? (
-          isMobile ? (
-            <PulsingDots />
-          ) : (
-            <SkeletonGrid />
-          )
-        ) : !isMobile ? (
+        {!isMobile ? (
           data.length > 0 ? (
             <CalendarDesktop
               data={processedData}
@@ -443,8 +372,8 @@ export default function ActivityClient() {
       </div>
 
       {/* Footer */}
-      {!loading && isMobile && <Legend isDark={isDark} />}
-      {!loading && !isMobile && data.length > 0 && (
+      {isMobile && <Legend isDark={isDark} />}
+      {!isMobile && data.length > 0 && (
         <div
           style={{
             display: "flex",

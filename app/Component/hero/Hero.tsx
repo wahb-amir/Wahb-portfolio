@@ -1,10 +1,10 @@
 import Avatar from "../avatar/Avatar";
+import GitHubActivity, { GitHubActivityShell } from "../github";
 import IdleMounted from "../shared/IdleMounted";
 import {
   HeroCTAs,
   HeroProof,
   HeroScrollHint,
-  GitHubActivity,
 } from "./HeroClient";
 
 const STACK = [
@@ -252,7 +252,7 @@ export default function Hero() {
         </div>
 
         {/* GitHub activity strip — deferred past LCP via requestIdleCallback */}
-        <IdleMounted>
+        <IdleMounted fallback={<GitHubActivityShell />}>
           <GitHubActivity />
         </IdleMounted>
 
