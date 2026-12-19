@@ -3,6 +3,6 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 overrides:
-  "eslint-plugin-import>eslint:peer": "^9 || ^10"
-  "eslint-plugin-jsx-a11y>eslint:peer": "^9 || ^10"
-  "eslint-plugin-react>eslint:peer": "^9 || ^10"
+  "eslint-plugin-import>eslint": "^9 || ^10"
+  "eslint-plugin-jsx-a11y>eslint": "^9 || ^10"
+  "eslint-plugin-react>eslint": "^9 || ^10"
