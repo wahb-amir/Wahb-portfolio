@@ -4,8 +4,8 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
+  useSyncExternalStore,
   memo
 } from "react";
 import dynamic from "next/dynamic";
@@ -28,6 +28,14 @@ type TooltipState = {
   top: number;
   pinned: boolean;
 };
+const MOBILE_QUERY = "(max-width: 767px)";
+const subscribeMobile = (onStoreChange: () => void) => {
+  const mq = window.matchMedia(MOBILE_QUERY);
+  mq.addEventListener("change", onStoreChange);
+  return () => mq.removeEventListener("change", onStoreChange);
+};
+const getMobileSnapshot = () => window.matchMedia(MOBILE_QUERY).matches;
+const getMobileServerSnapshot = () => false;
 const T0: TooltipState = {
   visible: false,
   text: "",
@@ -108,24 +116,17 @@ export default function ActivityClient({ data }: { data: DayItem[] }) {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
 
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useSyncExternalStore(
+    subscribeMobile,
+    getMobileSnapshot,
+    getMobileServerSnapshot,
+  );
   const [tooltip, setTooltip] = useState<TooltipState>(T0);
-
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  // ── Responsive breakpoint — matchMedia, not resize ────────────────────────
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    setIsMobile(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
 
   // ── Close tooltip on outside click ────────────────────────────────────────
   useEffect(() => {
     const handler = (ev: globalThis.MouseEvent) => {
-      if (!containerRef.current?.contains(ev.target as Node)) setTooltip(T0);
+      if (!(ev.target as Element).closest(".gh-card")) setTooltip(T0);
     };
     document.addEventListener("click", handler);
     return () => document.removeEventListener("click", handler);
@@ -180,7 +181,7 @@ export default function ActivityClient({ data }: { data: DayItem[] }) {
   // ── Tooltip helpers — stable refs ─────────────────────────────────────────
   const showAt = useCallback(
     (e: React.MouseEvent, text: string, pinned = false) => {
-      const rect = containerRef.current?.getBoundingClientRect();
+      const rect = e.currentTarget.closest(".gh-card")?.getBoundingClientRect();
       if (!rect) return;
       const left = Math.min(
         Math.max(8, e.clientX - rect.left - 10),
@@ -235,7 +236,7 @@ export default function ActivityClient({ data }: { data: DayItem[] }) {
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div ref={containerRef} style={{ width: "100%" }}>
+    <div style={{ width: "100%" }}>
       {/* Header */}
       <div
         style={{

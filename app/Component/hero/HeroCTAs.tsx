@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({
@@ -174,7 +175,7 @@ export default function HeroCTAs() {
       </button>
 
       {/* SECONDARY: See my work */}
-      <a
+      <Link
         href="/#project-section"
         onClick={(e) => {
           e.preventDefault();
@@ -196,7 +197,7 @@ export default function HeroCTAs() {
           <polyline points="6 9 12 15 18 9" />
         </svg>
         <span>See my work</span>
-      </a>
+      </Link>
 
       {/* MODAL */}
       {modalOpen && (

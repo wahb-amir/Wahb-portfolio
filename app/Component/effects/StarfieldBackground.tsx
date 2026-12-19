@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 
 // ---------------------------------------------------------------------------
@@ -489,7 +489,15 @@ function drawMotesFrame(
 // ---------------------------------------------------------------------------
 export default function StarfieldBackground() {
   const { resolvedTheme } = useTheme();
-  const [reduced, setReduced] = useState(false);
+  const reduced = useSyncExternalStore(
+    (onStoreChange) => {
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      mq.addEventListener("change", onStoreChange);
+      return () => mq.removeEventListener("change", onStoreChange);
+    },
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false,
+  );
   const [canvasReady, setCanvasReady] = useState(false);
   const isDark = resolvedTheme === "dark";
 
@@ -500,13 +508,6 @@ export default function StarfieldBackground() {
   const visibleRef = useRef(true);
   const dataRef = useRef<StarfieldData | null>(null);
 
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
 
   // Defer canvas init until after first paint / idle time
   useEffect(() => {

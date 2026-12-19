@@ -13,7 +13,7 @@
  *   - Everything else: .dark .class { } in the <style> block
  */
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useInView, Variants } from "framer-motion";
 import { ChevronUpIcon, ChevronDownIcon } from "@heroicons/react/24/solid";
 import dynamic from "next/dynamic";
@@ -85,8 +85,11 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 /* ─── main component ─────────────────────────────────────────────────── */
 export default function About({ data }: { data: AboutContent }) {
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   const heroRef = useRef(null);
   const factsRef = useRef(null);
@@ -349,7 +352,7 @@ export default function About({ data }: { data: AboutContent }) {
                   className={`font-syne absolute -top-4 left-4 text-7xl leading-none select-none pointer-events-none`}
                   style={{ color: "rgba(0,229,195,0.18)" }}
                 >
-                  "
+                  &quot;
                 </span>
                 <p className="about-bio-text relative text-base sm:text-[0.95rem] leading-[1.85] pt-2">
                   {data.bio}
@@ -525,7 +528,7 @@ export default function About({ data }: { data: AboutContent }) {
                 className={`font-syne absolute -top-4 left-8 text-[9rem] leading-none select-none pointer-events-none`}
                 style={{ color: "rgba(0,229,195,0.1)" }}
               >
-                "
+                &quot;
               </span>
               <blockquote
                 className={`font-syne about-quote-text relative z-10 text-xl sm:text-2xl font-bold text-center leading-snug`}

@@ -34,15 +34,9 @@ export default function ProjectActionButtons({
   const isOffline = status === 'offline';
 
   useEffect(() => {
-    if (isModalOpen) {
-      setIsClosing(false);
-      setIsVisible(false);
-      const frame = window.requestAnimationFrame(() => setIsVisible(true));
-      return () => window.cancelAnimationFrame(frame);
-    }
-
-    setIsVisible(false);
-    setIsClosing(false);
+    if (!isModalOpen) return;
+    const frame = window.requestAnimationFrame(() => setIsVisible(true));
+    return () => window.cancelAnimationFrame(frame);
   }, [isModalOpen]);
 
   const liveButtonClass = isOffline

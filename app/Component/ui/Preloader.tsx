@@ -205,8 +205,8 @@ export default function Preloader() {
                       opacity: [1, 0.92, 0],
                       rotate: [
                         0,
-                        -6 + Math.random() * 12,
-                        10 * (Math.random() > 0.5 ? 1 : -1),
+                        -6 + ((cell.id * 7) % 13),
+                        ((cell.id % 2) === 0 ? -10 : 10),
                       ],
                       transition: {
                         delay: effectiveDelay,

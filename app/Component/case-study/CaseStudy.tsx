@@ -1,7 +1,7 @@
 // app/components/ProjectCardHydrate/CaseStudyHydrate.tsx
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   InformationCircleIcon,
@@ -73,11 +73,13 @@ export default function CaseStudyHydrate({
   outcome,
   stats,
 }: Props) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const [open, setOpen] = useState(false);
   const detailsRef = useRef<HTMLDetailsElement | null>(null);
-
-  useEffect(() => setMounted(true), []);
 
   // Sync details <toggle> to local open state so native <details> opens animated view
   useEffect(() => {
@@ -88,7 +90,7 @@ export default function CaseStudyHydrate({
     };
     el.addEventListener("toggle", onToggle);
     return () => el.removeEventListener("toggle", onToggle);
-  }, [detailsRef.current]);
+  }, []);
 
   // helper formatDate (robust for non-standard dates)
   const formatDate = (dateStr?: string | { date?: string }) => {

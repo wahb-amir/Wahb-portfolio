@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useSyncExternalStore } from "react";
 import { useKeenSlider } from "keen-slider/react";
 import "keen-slider/keen-slider.min.css";
 import Image from "next/image";
@@ -18,16 +18,16 @@ export default function ProjectImage({
   title = "project",
   height = 200,
 }: Props) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   const [sliderRef, slider] = useKeenSlider({
     loop: true,
     slides: { perView: 1 },
   });
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const flatImages = images.flat?.() ?? images;
 
