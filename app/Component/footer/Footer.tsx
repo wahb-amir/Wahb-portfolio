@@ -1,10 +1,5 @@
 "use client";
 
-/**
- * Footer.tsx
- * All theming via Tailwind dark: variants — no CSS custom properties.
- */
-
 import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion, useInView, AnimatePresence } from "framer-motion";
@@ -14,19 +9,9 @@ import {
   SiTailwindcss,
   SiMongodb,
 } from "react-icons/si";
-import {
-  faLinkedin,
-  faXTwitter,
-} from "@fortawesome/free-brands-svg-icons";
+import { faLinkedin, faXTwitter } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  ArrowUpRight,
-  Heart,
-  MapPin,
-  Coffee,
-  Code2,
-  Zap,
-} from "lucide-react";
+import { ArrowUpRight, Heart, MapPin, Coffee, Code2, Zap } from "lucide-react";
 
 const NAV_LINKS = [
   { label: "Skills", id: "skills" },
@@ -102,7 +87,6 @@ export default function Footer() {
       role="contentinfo"
       aria-label="Site footer"
     >
-
       {/* Grain */}
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.035]"
@@ -216,7 +200,10 @@ export default function Footer() {
                     />
                   )}
                   <span aria-hidden="true">{label}</span>
-                  <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-all duration-200 -translate-x-1 group-hover:translate-x-0 text-sky-700 dark:text-sky-400" aria-hidden="true" />
+                  <ArrowUpRight
+                    className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-all duration-200 -translate-x-1 group-hover:translate-x-0 text-sky-700 dark:text-sky-400"
+                    aria-hidden="true"
+                  />
                 </a>
               ))}
             </div>
@@ -235,7 +222,10 @@ export default function Footer() {
                     transition={{ duration: 0.35, delay: 0.3 + i * 0.07 }}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border bg-white/55 dark:bg-sky-400/10 border-slate-200/70 dark:border-sky-400/20 text-slate-600 dark:text-slate-400"
                   >
-                    <SIcon className="w-3 h-3 text-sky-700 dark:text-sky-400" aria-hidden={true} />
+                    <SIcon
+                      className="w-3 h-3 text-sky-700 dark:text-sky-400"
+                      aria-hidden={true}
+                    />
                     {label}
                   </motion.span>
                 ))}
@@ -302,7 +292,15 @@ export default function Footer() {
         </motion.div>
 
         <p className="mt-6 text-center text-[10px] select-none font-medium text-slate-500 dark:text-white/20">
-          buttnetworks.com · v2.0 · {year}
+          <a
+            href="https://buttnetworks.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-sky-700 dark:hover:text-sky-400"
+          >
+            buttnetworks.com
+          </a>{" "}
+          {year}
         </p>
 
         {/*
