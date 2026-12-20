@@ -187,6 +187,7 @@ export default function Preloader() {
       {/* 5x5 tiles overlay for peel animation */}
       <div className="absolute inset-0 z-30 grid grid-cols-5 grid-rows-5">
         {grid.cells.map((cell) => {
+          const tileIndex = cell.r * grid.n + cell.c;
           const maxDist = Math.sqrt(
             ((grid.n - 1) / 2) ** 2 + ((grid.n - 1) / 2) ** 2,
           );
@@ -205,8 +206,8 @@ export default function Preloader() {
                       opacity: [1, 0.92, 0],
                       rotate: [
                         0,
-                        -6 + ((cell.id * 7) % 13),
-                        ((cell.id % 2) === 0 ? -10 : 10),
+                        -6 + ((tileIndex * 7) % 13),
+                        tileIndex % 2 === 0 ? -10 : 10,
                       ],
                       transition: {
                         delay: effectiveDelay,
